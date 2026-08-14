@@ -24,7 +24,7 @@ export type Post = {
   handle: string;
   time: string;
   text: string;
-  media?: { type: "photo" | "video"; src: string };
+  media?: { type: "photo" | "video"; src: string } | undefined;
   likes: number;
   liked: boolean;
   shares: number;
@@ -222,7 +222,7 @@ export const trending = [
 ];
 
 export function getUser(handle: string): User {
-  return users.find((u) => u.handle === handle) ?? users[0];
+  return users.find((u) => u.handle === handle) ?? (users[0] as User);
 }
 
 export function initials(name: string) {
