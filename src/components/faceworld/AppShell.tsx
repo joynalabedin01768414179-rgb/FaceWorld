@@ -10,7 +10,7 @@ const tabs = [
   { to: "/search", label: "Search", icon: Search },
   { to: "/shorts", label: "Shorts", icon: PlaySquare },
   { to: "/notifications", label: "Alerts", icon: Bell },
-  { to: "/profile/you", label: "Profile", icon: User },
+  { to: "/profile/$handle", label: "Profile", icon: User },
 ] as const;
 
 export function AppShell({
@@ -62,7 +62,7 @@ export function AppShell({
                 </span>
               )}
             </Link>
-            <Link to="/profile/you" aria-label="Your profile">
+            <Link to="/profile/$handle" params={{ handle: "you" }} aria-label="Your profile">
               <FwAvatar handle="you" size={34} />
             </Link>
           </div>
@@ -74,11 +74,13 @@ export function AppShell({
       <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-2xl -translate-x-1/2 border-t border-border/70 bg-surface/95 backdrop-blur-lg [box-shadow:var(--shadow-nav)]">
         <ul className="grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
           {tabs.map(({ to, label, icon: Icon }) => {
-            const active = to === "/" ? pathname === "/" : pathname.startsWith(to.split("/you")[0]!);
+            const active =
+              to === "/" ? pathname === "/" : pathname.startsWith(to.replace("/$handle", ""));
             return (
               <li key={to}>
                 <Link
                   to={to}
+                  params={{ handle: "you" }}
                   className={cn(
                     "flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors",
                     active ? "text-primary" : "text-muted-foreground",
