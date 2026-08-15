@@ -126,7 +126,9 @@ function ProfilePage() {
           </div>
         )}
       </div>
+      <EditProfileSheet open={editing} onOpenChange={setEditing} />
     </AppShell>
+
   );
 }
 
