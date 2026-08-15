@@ -1,13 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Grid3x3, ListIcon, PlaySquare } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { AppShell } from "@/components/faceworld/AppShell";
 import { FwAvatar } from "@/components/faceworld/Avatar";
+import { EditProfileSheet } from "@/components/faceworld/EditProfileSheet";
 import { PostCard } from "@/components/faceworld/PostCard";
+import { useAuth } from "@/hooks/useAuth";
 import { compact, getUser } from "@/lib/faceworld-data";
+import { useFwUser } from "@/lib/faceworld-identity";
 import { useFaceWorld } from "@/lib/faceworld-store";
 import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/profile/$handle")({
   head: ({ params }) => {
