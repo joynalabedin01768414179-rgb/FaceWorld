@@ -1,8 +1,18 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { Bell, Home, PlaySquare, Search, User } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Bell, Home, LogOut, PlaySquare, Search, User } from "lucide-react";
 import type { ReactNode } from "react";
+import { toast } from "sonner";
 import { useFaceWorld } from "@/lib/faceworld-store";
+import { useAuth } from "@/hooks/useAuth";
 import { FwAvatar } from "./Avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 const tabs = [
@@ -24,6 +34,14 @@ export function AppShell({
 }) {
   const { unreadCount } = useFaceWorld();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { user, profile, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleSignOut() {
+    await signOut();
+    toast.success("Logged out of FaceWorld");
+    void navigate({ to: "/auth", replace: true });
+  }
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col bg-background">
@@ -62,9 +80,34 @@ export function AppShell({
                 </span>
               )}
             </Link>
-            <Link to="/profile/$handle" params={{ handle: "you" }} aria-label="Your profile">
-              <FwAvatar handle="you" size={34} />
-            </Link>
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger aria-label="Your account">
+                  <FwAvatar handle="you" size={34} />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel className="truncate">
+                    {profile?.display_name ?? user.email}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to="/profile/$handle" params={{ handle: "you" }}>
+                      <User className="mr-2 h-4 w-4" /> Your profile
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => void handleSignOut()}>
+                    <LogOut className="mr-2 h-4 w-4" /> Log out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Link
+                to="/auth"
+                className="rounded-full bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground"
+              >
+                Log in
+              </Link>
+            )}
           </div>
         </div>
       </header>
