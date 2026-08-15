@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { Heart, MessageCircle, MoreHorizontal, Play, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { compact, getUser, type Post } from "@/lib/faceworld-data";
+import { compact, type Post } from "@/lib/faceworld-data";
+import { useFwUser } from "@/lib/faceworld-identity";
 import { useFaceWorld } from "@/lib/faceworld-store";
 import { cn } from "@/lib/utils";
 import { FwAvatar } from "./Avatar";
@@ -11,7 +12,7 @@ export function PostCard({ post }: { post: Post }) {
   const { toggleLike, addComment, sharePost } = useFaceWorld();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
-  const author = getUser(post.handle);
+  const author = useFwUser(post.handle);
 
   return (
     <article className="fw-card overflow-hidden">
@@ -91,19 +92,9 @@ export function PostCard({ post }: { post: Post }) {
 
       {open && (
         <div className="space-y-3 border-t border-border/70 bg-secondary/40 px-4 py-3">
-          {post.comments.map((c) => {
-            const u = getUser(c.handle);
-            return (
-              <div key={c.id} className="flex gap-2">
-                <FwAvatar handle={c.handle} size={30} />
-                <div className="min-w-0 rounded-2xl bg-surface px-3 py-2">
-                  <p className="text-xs font-bold">{u.name}</p>
-                  <p className="text-sm">{c.text}</p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">{c.time}</p>
-                </div>
-              </div>
-            );
-          })}
+          {post.comments.map((c) => (
+            <CommentRow key={c.id} handle={c.handle} text={c.text} time={c.time} />
+          ))}
           {post.comments.length === 0 && (
             <p className="text-sm text-muted-foreground">Be the first to comment.</p>
           )}
@@ -134,6 +125,20 @@ export function PostCard({ post }: { post: Post }) {
         </div>
       )}
     </article>
+  );
+}
+
+function CommentRow({ handle, text, time }: { handle: string; text: string; time: string }) {
+  const u = useFwUser(handle);
+  return (
+    <div className="flex gap-2">
+      <FwAvatar handle={handle} size={30} />
+      <div className="min-w-0 rounded-2xl bg-surface px-3 py-2">
+        <p className="text-xs font-bold">{u.name}</p>
+        <p className="text-sm">{text}</p>
+        <p className="mt-0.5 text-[11px] text-muted-foreground">{time}</p>
+      </div>
+    </div>
   );
 }
 
