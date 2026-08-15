@@ -80,9 +80,34 @@ export function AppShell({
                 </span>
               )}
             </Link>
-            <Link to="/profile/$handle" params={{ handle: "you" }} aria-label="Your profile">
-              <FwAvatar handle="you" size={34} />
-            </Link>
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger aria-label="Your account">
+                  <FwAvatar handle="you" size={34} />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel className="truncate">
+                    {profile?.display_name ?? user.email}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to="/profile/$handle" params={{ handle: "you" }}>
+                      <User className="mr-2 h-4 w-4" /> Your profile
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => void handleSignOut()}>
+                    <LogOut className="mr-2 h-4 w-4" /> Log out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Link
+                to="/auth"
+                className="rounded-full bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground"
+              >
+                Log in
+              </Link>
+            )}
           </div>
         </div>
       </header>
