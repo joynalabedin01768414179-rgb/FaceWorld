@@ -34,6 +34,14 @@ export function AppShell({
 }) {
   const { unreadCount } = useFaceWorld();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { user, profile, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleSignOut() {
+    await signOut();
+    toast.success("Logged out of FaceWorld");
+    void navigate({ to: "/auth", replace: true });
+  }
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col bg-background">
