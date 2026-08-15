@@ -1,13 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Grid3x3, ListIcon, PlaySquare } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { AppShell } from "@/components/faceworld/AppShell";
 import { FwAvatar } from "@/components/faceworld/Avatar";
+import { EditProfileSheet } from "@/components/faceworld/EditProfileSheet";
 import { PostCard } from "@/components/faceworld/PostCard";
+import { useAuth } from "@/hooks/useAuth";
 import { compact, getUser } from "@/lib/faceworld-data";
+import { useFwUser } from "@/lib/faceworld-identity";
 import { useFaceWorld } from "@/lib/faceworld-store";
 import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/profile/$handle")({
   head: ({ params }) => {
@@ -27,13 +30,16 @@ export const Route = createFileRoute("/profile/$handle")({
 function ProfilePage() {
   const { handle } = Route.useParams();
   const { posts, following, toggleFollow } = useFaceWorld();
+  const { user: authUser, profileLoading } = useAuth();
   const [tab, setTab] = useState<"posts" | "media" | "shorts">("posts");
-  const user = getUser(handle);
-  const isYou = user.handle === "you";
+  const [editing, setEditing] = useState(false);
+  const user = useFwUser(handle);
+  const isYou = user.isYou;
   const isFollowing = following.includes(user.handle);
-  const userPosts = posts.filter((p) => p.handle === user.handle);
+  const userPosts = posts.filter((p) => p.handle === handle || (isYou && p.handle === "you"));
   const media = userPosts.filter((p) => p.media);
   const shorts = userPosts.filter((p) => p.media?.type === "video");
+  const showSkeleton = isYou && !!authUser && profileLoading;
 
   return (
     <AppShell title="Profile">
@@ -43,25 +49,43 @@ function ProfilePage() {
           <div className="px-4 pb-4">
             <div className="-mt-9 flex items-end justify-between gap-3">
               <span className="rounded-full ring-4 ring-surface">
-                <FwAvatar handle={user.handle} size={76} />
+                <FwAvatar handle={handle} size={76} />
               </span>
-              <button
-                onClick={() =>
-                  isYou ? toast("Edit profile", { description: "Update your name, bio and photo." }) : toggleFollow(user.handle)
-                }
-                className={cn(
-                  "mb-1 rounded-full px-5 py-2 text-sm font-bold",
-                  isYou || isFollowing
-                    ? "bg-secondary text-secondary-foreground"
-                    : "fw-gradient text-primary-foreground",
-                )}
-              >
-                {isYou ? "Edit profile" : isFollowing ? "Following" : "Follow"}
-              </button>
+              {isYou && !authUser ? (
+                <Link
+                  to="/auth"
+                  className="mb-1 rounded-full fw-gradient px-5 py-2 text-sm font-bold text-primary-foreground"
+                >
+                  Log in to edit
+                </Link>
+              ) : (
+                <button
+                  onClick={() => (isYou ? setEditing(true) : toggleFollow(user.handle))}
+                  className={cn(
+                    "mb-1 rounded-full px-5 py-2 text-sm font-bold",
+                    isYou || isFollowing
+                      ? "bg-secondary text-secondary-foreground"
+                      : "fw-gradient text-primary-foreground",
+                  )}
+                >
+                  {isYou ? "Edit profile" : isFollowing ? "Following" : "Follow"}
+                </button>
+              )}
             </div>
-            <h1 className="mt-3 text-xl font-extrabold tracking-tight">{user.name}</h1>
-            <p className="text-sm text-muted-foreground">@{user.handle}</p>
-            <p className="mt-2 text-sm leading-relaxed">{user.bio}</p>
+            {showSkeleton ? (
+              <div className="mt-3 space-y-2" aria-busy="true">
+                <div className="h-6 w-40 animate-pulse rounded-full bg-secondary" />
+                <div className="h-4 w-24 animate-pulse rounded-full bg-secondary" />
+                <div className="h-4 w-56 animate-pulse rounded-full bg-secondary" />
+              </div>
+            ) : (
+              <>
+                <h1 className="mt-3 text-xl font-extrabold tracking-tight">{user.name}</h1>
+                <p className="text-sm text-muted-foreground">@{user.handle}</p>
+                {user.bio && <p className="mt-2 text-sm leading-relaxed">{user.bio}</p>}
+              </>
+            )}
+
             <dl className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-secondary/60 p-3 text-center">
               <Stat label="Posts" value={`${userPosts.length}`} />
               <Stat label="Followers" value={compact(user.followers)} />
@@ -102,7 +126,9 @@ function ProfilePage() {
           </div>
         )}
       </div>
+      <EditProfileSheet open={editing} onOpenChange={setEditing} />
     </AppShell>
+
   );
 }
 
