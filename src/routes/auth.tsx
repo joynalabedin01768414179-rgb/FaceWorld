@@ -309,6 +309,19 @@ function AuthPage() {
                 </button>
               )}
             </div>
+
+            {mode === "login" && (
+              <div className="mt-2 text-center text-xs">
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="text-muted-foreground underline"
+                  onClick={() => void resendConfirmation()}
+                >
+                  Resend confirmation email
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
