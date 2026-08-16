@@ -32,7 +32,23 @@ export const Route = createFileRoute("/auth")({
 type Mode = "login" | "signup" | "forgot";
 
 const emailSchema = z.string().trim().email("Enter a valid email address").max(255);
-const passwordSchema = z.string().min(6, "Password must be at least 6 characters").max(72);
+const passwordSchema = z.string().min(8, "Password must be at least 8 characters").max(72);
+
+/** Turns Supabase auth errors into guidance the user can act on. */
+function authErrorMessage(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("weak") || m.includes("pwned"))
+    return "That password has appeared in known data breaches. Please choose a different one.";
+  if (m.includes("email not confirmed"))
+    return "Your email isn't confirmed yet. Use “Resend confirmation email” below.";
+  if (m.includes("invalid login credentials"))
+    return "Email or password is incorrect. If you forgot it, use “Forgot password?”.";
+  if (m.includes("already registered") || m.includes("already been registered"))
+    return "That email already has a FaceWorld account — log in or reset your password instead.";
+  if (m.includes("rate limit") || m.includes("too many"))
+    return "Too many attempts. Please wait a few minutes and try again.";
+  return message;
+}
 const nameSchema = z.string().trim().min(2, "Name must be at least 2 characters").max(60);
 const handleSchema = z
   .string()
@@ -115,7 +131,33 @@ function AuthPage() {
       toast.success("Welcome back to FaceWorld 🌎");
       void navigate({ to: "/", replace: true });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Something went wrong");
+      toast.error(
+        error instanceof Error ? authErrorMessage(error.message) : "Something went wrong",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendConfirmation() {
+    const parsedEmail = emailSchema.safeParse(email);
+    if (!parsedEmail.success) {
+      toast.error("Enter your email address first");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: parsedEmail.data,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) throw error;
+      toast.success("Confirmation email sent — check your inbox and spam folder");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? authErrorMessage(error.message) : "Could not send email",
+      );
     } finally {
       setBusy(false);
     }
@@ -143,7 +185,10 @@ function AuthPage() {
             <p className="text-sm text-foreground">
               {sent === "confirm"
                 ? `We sent a confirmation link to ${email}. Click it to activate your FaceWorld account, then log in.`
-                : `We sent a password reset link to ${email}.`}
+                : `If ${email} is registered with FaceWorld, a password reset link is on its way. Open it on this device, set a new password, then log back into the same account.`}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Nothing yet? Check your spam folder — the link is valid for 1 hour.
             </p>
             <Button
               variant="secondary"
@@ -264,6 +309,19 @@ function AuthPage() {
                 </button>
               )}
             </div>
+
+            {mode === "login" && (
+              <div className="mt-2 text-center text-xs">
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="text-muted-foreground underline"
+                  onClick={() => void resendConfirmation()}
+                >
+                  Resend confirmation email
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
