@@ -131,7 +131,33 @@ function AuthPage() {
       toast.success("Welcome back to FaceWorld 🌎");
       void navigate({ to: "/", replace: true });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Something went wrong");
+      toast.error(
+        error instanceof Error ? authErrorMessage(error.message) : "Something went wrong",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendConfirmation() {
+    const parsedEmail = emailSchema.safeParse(email);
+    if (!parsedEmail.success) {
+      toast.error("Enter your email address first");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: parsedEmail.data,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) throw error;
+      toast.success("Confirmation email sent — check your inbox and spam folder");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? authErrorMessage(error.message) : "Could not send email",
+      );
     } finally {
       setBusy(false);
     }
