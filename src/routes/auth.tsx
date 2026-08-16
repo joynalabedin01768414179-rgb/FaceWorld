@@ -185,7 +185,10 @@ function AuthPage() {
             <p className="text-sm text-foreground">
               {sent === "confirm"
                 ? `We sent a confirmation link to ${email}. Click it to activate your FaceWorld account, then log in.`
-                : `We sent a password reset link to ${email}.`}
+                : `If ${email} is registered with FaceWorld, a password reset link is on its way. Open it on this device, set a new password, then log back into the same account.`}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Nothing yet? Check your spam folder — the link is valid for 1 hour.
             </p>
             <Button
               variant="secondary"
