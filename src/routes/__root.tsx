@@ -131,11 +131,32 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Password recovery emails can land on the site root (the configured Site URL)
+ * with the recovery tokens in the URL hash. Forward those to /reset-password so
+ * the user always gets the "set a new password" screen.
+ */
+function RecoveryRedirect() {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const { hash, pathname, search } = window.location;
+    if (pathname === "/reset-password") return;
+    const params = new URLSearchParams(hash.replace(/^#/, ""));
+    const isRecovery =
+      params.get("type") === "recovery" || new URLSearchParams(search).get("type") === "recovery";
+    if (isRecovery) {
+      window.location.replace(`/reset-password${search}${hash}`);
+    }
+  }, []);
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
+      <RecoveryRedirect />
       <AuthProvider>
         <FaceWorldProvider>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
