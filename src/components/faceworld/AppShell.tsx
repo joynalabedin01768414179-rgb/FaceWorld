@@ -40,6 +40,14 @@ export function AppShell({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
+  const fetchAdminContext = useServerFn(getAdminContext);
+  const adminContext = useQuery({
+    queryKey: ["admin-context", user?.id ?? null],
+    queryFn: () => fetchAdminContext(),
+    enabled: !!user,
+    retry: false,
+  });
+
 
   async function handleSignOut() {
     await signOut();
