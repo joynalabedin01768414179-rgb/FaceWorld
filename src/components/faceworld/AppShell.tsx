@@ -1,9 +1,12 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bell, Home, LogOut, PlaySquare, Search, User } from "lucide-react";
+import { Bell, Home, LogOut, PlaySquare, Search, Shield, User } from "lucide-react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useFaceWorld } from "@/lib/faceworld-store";
 import { useAuth } from "@/hooks/useAuth";
+import { getAdminContext } from "@/lib/admin.functions";
 import { FwAvatar } from "./Avatar";
 import {
   DropdownMenu,
@@ -14,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+
 
 const tabs = [
   { to: "/", label: "Home", icon: Home },
@@ -36,6 +40,14 @@ export function AppShell({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
+  const fetchAdminContext = useServerFn(getAdminContext);
+  const adminContext = useQuery({
+    queryKey: ["admin-context", user?.id ?? null],
+    queryFn: () => fetchAdminContext(),
+    enabled: !!user,
+    retry: false,
+  });
+
 
   async function handleSignOut() {
     await signOut();
@@ -95,6 +107,14 @@ export function AppShell({
                       <User className="mr-2 h-4 w-4" /> Your profile
                     </Link>
                   </DropdownMenuItem>
+                  {adminContext.data?.isAdmin && (
+                    <DropdownMenuItem asChild>
+                      <Link to="/admin">
+                        <Shield className="mr-2 h-4 w-4" /> Admin dashboard
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+
                   <DropdownMenuItem onSelect={() => void handleSignOut()}>
                     <LogOut className="mr-2 h-4 w-4" /> Log out
                   </DropdownMenuItem>
