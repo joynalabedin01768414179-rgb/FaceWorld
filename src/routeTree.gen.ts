@@ -18,7 +18,6 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as ShortsRouteImport } from './routes/shorts'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ProfileHandleRouteImport } from './routes/profile.$handle'
-import { Route as ApiPublicRbacSelftestRouteImport } from './routes/api/public/rbac-selftest'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,11 +63,6 @@ const ProfileHandleRoute = ProfileHandleRouteImport.update({
   path: '/profile/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicRbacSelftestRoute = ApiPublicRbacSelftestRouteImport.update({
-  id: '/api/public/rbac-selftest',
-  path: '/api/public/rbac-selftest',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -79,7 +73,6 @@ export interface FileRoutesByFullPath {
   '/shorts': typeof ShortsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/profile/$handle': typeof ProfileHandleRoute
-  '/api/public/rbac-selftest': typeof ApiPublicRbacSelftestRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -90,7 +83,6 @@ export interface FileRoutesByTo {
   '/shorts': typeof ShortsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/profile/$handle': typeof ProfileHandleRoute
-  '/api/public/rbac-selftest': typeof ApiPublicRbacSelftestRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -103,7 +95,6 @@ export interface FileRoutesById {
   '/shorts': typeof ShortsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/profile/$handle': typeof ProfileHandleRoute
-  '/api/public/rbac-selftest': typeof ApiPublicRbacSelftestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -116,7 +107,6 @@ export interface FileRouteTypes {
     | '/shorts'
     | '/admin'
     | '/profile/$handle'
-    | '/api/public/rbac-selftest'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -127,7 +117,6 @@ export interface FileRouteTypes {
     | '/shorts'
     | '/admin'
     | '/profile/$handle'
-    | '/api/public/rbac-selftest'
   id:
     | '__root__'
     | '/'
@@ -139,7 +128,6 @@ export interface FileRouteTypes {
     | '/shorts'
     | '/_authenticated/admin'
     | '/profile/$handle'
-    | '/api/public/rbac-selftest'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -151,7 +139,6 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   ShortsRoute: typeof ShortsRoute
   ProfileHandleRoute: typeof ProfileHandleRoute
-  ApiPublicRbacSelftestRoute: typeof ApiPublicRbacSelftestRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -219,13 +206,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/rbac-selftest': {
-      id: '/api/public/rbac-selftest'
-      path: '/api/public/rbac-selftest'
-      fullPath: '/api/public/rbac-selftest'
-      preLoaderRoute: typeof ApiPublicRbacSelftestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -249,7 +229,6 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   ShortsRoute: ShortsRoute,
   ProfileHandleRoute: ProfileHandleRoute,
-  ApiPublicRbacSelftestRoute: ApiPublicRbacSelftestRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
