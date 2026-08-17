@@ -1,9 +1,12 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bell, Home, LogOut, PlaySquare, Search, User } from "lucide-react";
+import { Bell, Home, LogOut, PlaySquare, Search, Shield, User } from "lucide-react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useFaceWorld } from "@/lib/faceworld-store";
 import { useAuth } from "@/hooks/useAuth";
+import { getAdminContext } from "@/lib/admin.functions";
 import { FwAvatar } from "./Avatar";
 import {
   DropdownMenu,
@@ -14,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+
 
 const tabs = [
   { to: "/", label: "Home", icon: Home },
