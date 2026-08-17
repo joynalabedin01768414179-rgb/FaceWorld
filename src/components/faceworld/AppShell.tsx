@@ -107,6 +107,14 @@ export function AppShell({
                       <User className="mr-2 h-4 w-4" /> Your profile
                     </Link>
                   </DropdownMenuItem>
+                  {adminContext.data?.isAdmin && (
+                    <DropdownMenuItem asChild>
+                      <Link to="/admin">
+                        <Shield className="mr-2 h-4 w-4" /> Admin dashboard
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+
                   <DropdownMenuItem onSelect={() => void handleSignOut()}>
                     <LogOut className="mr-2 h-4 w-4" /> Log out
                   </DropdownMenuItem>
