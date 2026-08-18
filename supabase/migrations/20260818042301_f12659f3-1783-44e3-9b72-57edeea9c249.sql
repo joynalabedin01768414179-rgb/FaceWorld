@@ -1,0 +1,10 @@
+REVOKE ALL ON FUNCTION public.tg_post_likes_count() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.tg_comments_count() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.tg_shares_count() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.tg_follow_notify() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.tg_message_touch() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.tg_protect_owner_role() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.set_updated_at() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.can_view_post(UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.can_view_post(UUID) TO anon, authenticated, service_role;
