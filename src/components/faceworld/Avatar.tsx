@@ -1,32 +1,32 @@
-import { initials } from "@/lib/faceworld-data";
-import { useFwUser } from "@/lib/faceworld-identity";
+import { initials, tintFor } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+/**
+ * Purely presentational avatar. Callers pass real profile data from the
+ * database (display name + signed avatar URL) — no demo directory lookups.
+ */
 export function FwAvatar({
-  handle,
+  name,
+  src,
   size = 40,
   ring = false,
   className,
-  src,
 }: {
-  handle: string;
+  name: string;
+  src?: string | null;
   size?: number;
   ring?: boolean;
   className?: string;
-  src?: string | null;
 }) {
-  const user = useFwUser(handle);
-  const image = src ?? user.avatarUrl;
-
   return (
     <span
       className={cn("inline-grid shrink-0 place-items-center rounded-full", ring && "p-[2px]")}
       style={ring ? { backgroundImage: "var(--gradient-story)" } : undefined}
     >
-      {image ? (
+      {src ? (
         <img
-          src={image}
-          alt={`${user.name}'s profile picture`}
+          src={src}
+          alt={`${name}'s profile picture`}
           className={cn("rounded-full object-cover", ring && "ring-2 ring-surface", className)}
           style={{ width: size, height: size }}
         />
@@ -40,12 +40,12 @@ export function FwAvatar({
           style={{
             width: size,
             height: size,
-            background: user.tint,
+            background: tintFor(name || "FaceWorld"),
             fontSize: Math.max(11, size * 0.36),
           }}
           aria-hidden="true"
         >
-          {initials(user.name)}
+          {initials(name || "FW")}
         </span>
       )}
     </span>
