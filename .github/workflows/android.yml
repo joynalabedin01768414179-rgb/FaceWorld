@@ -10,6 +10,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -29,16 +31,22 @@ jobs:
       - name: Build web app
         run: npm run build
 
+      - name: Verify web build
+        run: |
+          echo "=== .output/public ==="
+          ls -la .output/public
+          test -d .output/public
+          test -f .output/public/_shell.html
+
       - name: Prepare Capacitor web assets
         run: |
+          rm -rf android/app/src/main/assets/public
           mkdir -p android/app/src/main/assets/public
+
           cp -R .output/public/. android/app/src/main/assets/public/
-          if [ -f ".output/public/_shell.html" ]; then
-            cp .output/public/_shell.html android/app/src/main/assets/public/index.html
-          else
-            echo "ERROR: .output/public/_shell.html not found"
-            exit 1
-          fi
+
+          cp .output/public/_shell.html \
+             android/app/src/main/assets/public/index.html
 
       - name: Verify Capacitor assets
         run: |
@@ -48,10 +56,11 @@ jobs:
 
       - name: Build APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FaceWorld-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
