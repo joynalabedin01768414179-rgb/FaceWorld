@@ -32,9 +32,15 @@ jobs:
         run: |
           rm -rf android/app/src/main/assets/public
           mkdir -p android/app/src/main/assets/public
+
           cp -R .output/public/. android/app/src/main/assets/public/
-          test -f android/app/src/main/assets/public/_shell.html
-          cp android/app/src/main/assets/public/_shell.html android/app/src/main/assets/public/index.html
+
+          if [ -f android/app/src/main/assets/public/_shell.html ]; then
+            cp android/app/src/main/assets/public/_shell.html android/app/src/main/assets/public/index.html
+          elif [ ! -f android/app/src/main/assets/public/index.html ]; then
+            echo "ERROR: No index.html or _shell.html found"
+            exit 1
+          fi
 
       - name: Build APK
         working-directory: android
