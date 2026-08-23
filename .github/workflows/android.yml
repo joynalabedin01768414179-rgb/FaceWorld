@@ -29,24 +29,22 @@ jobs:
       - name: Build web app
         run: npm run build
 
-      - name: Locate web assets
-        run: |
-          echo "=== index.html files ==="
-          find . -type f -name index.html -not -path './node_modules/*' -print
-          echo "=== directories ==="
-          find . -maxdepth 4 -type d \( -name dist -o -name .output -o -name build \) -print
-
       - name: Prepare Capacitor web assets
         run: |
           mkdir -p android/app/src/main/assets/public
-          if [ -f ".output/public/index.html" ]; then
-            cp -R .output/public/. android/app/src/main/assets/public/
-          elif [ -f "dist/index.html" ]; then
-            cp -R dist/. android/app/src/main/assets/public/
+          cp -R .output/public/. android/app/src/main/assets/public/
+          if [ -f ".output/public/_shell.html" ]; then
+            cp .output/public/_shell.html android/app/src/main/assets/public/index.html
           else
-            echo "ERROR: No web index.html found"
+            echo "ERROR: .output/public/_shell.html not found"
             exit 1
           fi
+
+      - name: Verify Capacitor assets
+        run: |
+          test -f android/app/src/main/assets/public/index.html
+          echo "FaceWorld web assets are ready."
+          ls -la android/app/src/main/assets/public | head -30
 
       - name: Build APK
         working-directory: android
