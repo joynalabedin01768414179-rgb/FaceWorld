@@ -3,8 +3,7 @@ import { AtSign, Heart, MessageCircle, UserPlus } from "lucide-react";
 import { useEffect } from "react";
 import { AppShell } from "@/components/faceworld/AppShell";
 import { FwAvatar } from "@/components/faceworld/Avatar";
-import { getUser, type Notification } from "@/lib/faceworld-data";
-import { useFaceWorld } from "@/lib/faceworld-store";
+import { useNotifications, useMarkNotificationsRead } from "@/lib/social";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/notifications")({
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/notifications")({
   component: NotificationsPage,
 });
 
-const icons: Record<Notification["kind"], typeof Heart> = {
+const icons: Record<string, typeof Heart> = {
   like: Heart,
   comment: MessageCircle,
   follow: UserPlus,
@@ -33,10 +32,11 @@ const icons: Record<Notification["kind"], typeof Heart> = {
 };
 
 function NotificationsPage() {
-  const { notifications, markNotificationsRead } = useFaceWorld();
+  const notifications = useNotifications();
+  const markNotificationsRead = useMarkNotificationsRead();
 
   useEffect(() => {
-    const t = setTimeout(markNotificationsRead, 1200);
+    const t = setTimeout(() => markNotificationsRead.mutate(), 1200);
     return () => clearTimeout(t);
   }, [markNotificationsRead]);
 
@@ -45,30 +45,29 @@ function NotificationsPage() {
       <div className="space-y-3 p-3">
         <h1 className="sr-only">Your FaceWorld notifications</h1>
         <ul className="fw-card divide-y divide-border/70 overflow-hidden">
-          {notifications.map((n) => {
-            const Icon = icons[n.kind];
-            const user = getUser(n.handle);
+          {(notifications.data ?? []).map((n) => {
+            const Icon = icons[n.kind] ?? AtSign;
             return (
               <li key={n.id}>
                 <Link
                   to="/profile/$handle"
-                  params={{ handle: n.handle }}
+                  params={{ handle: n.actor?.handle ?? "member" }}
                   className={cn(
                     "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 py-3",
-                    n.unread && "bg-brand-soft/60",
+                    !n.read_at && "bg-brand-soft/60",
                   )}
                 >
                   <span className="relative shrink-0">
-                    <FwAvatar handle={n.handle} size={44} />
+                    <FwAvatar name={n.actor?.display_name ?? n.actor?.handle ?? "Someone"} src={n.actor?.avatarSignedUrl ?? null} size={44} />
                     <span className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full fw-gradient text-primary-foreground ring-2 ring-surface">
                       <Icon className="h-3.5 w-3.5" />
                     </span>
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm">
-                      <strong className="font-bold">{user.name}</strong> {n.text}
+                      <strong className="font-bold">{n.actor?.display_name ?? n.actor?.handle ?? "Someone"}</strong> {n.body ?? ""}
                     </span>
-                    <span className="text-xs text-muted-foreground">{n.time} ago</span>
+                    <span className="text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString()}</span>
                   </span>
                 </Link>
               </li>

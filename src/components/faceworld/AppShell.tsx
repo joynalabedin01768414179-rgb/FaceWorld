@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useFaceWorld } from "@/lib/faceworld-store";
+import { useNotifications } from "@/lib/social";
 import { useAuth } from "@/hooks/useAuth";
 import { getAdminContext } from "@/lib/admin.functions";
 import { FwAvatar } from "./Avatar";
@@ -36,9 +36,10 @@ export function AppShell({
   title?: string;
   transparentHeader?: boolean;
 }) {
-  const { unreadCount } = useFaceWorld();
+  const notifications = useNotifications();
+  const unreadCount = notifications.data?.filter((n) => !n.read_at).length ?? 0;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, avatarUrl, signOut } = useAuth();
   const navigate = useNavigate();
   const fetchAdminContext = useServerFn(getAdminContext);
   const adminContext = useQuery({
@@ -65,9 +66,11 @@ export function AppShell({
       >
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
           <Link to="/" className="flex min-w-0 items-center gap-2">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl fw-gradient text-lg">
-              🌎
-            </span>
+            <img
+              src="/faceworld-logo.png"
+              alt="FaceWorld"
+              className="h-9 w-9 shrink-0 rounded-xl object-contain"
+            />
             <span className="truncate text-xl font-extrabold tracking-tight text-primary">
               {title ?? "FaceWorld"}
             </span>
@@ -95,7 +98,7 @@ export function AppShell({
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger aria-label="Your account">
-                  <FwAvatar handle="you" size={34} />
+                  <FwAvatar name={profile?.display_name ?? profile?.handle ?? "FaceWorld"} src={avatarUrl} size={34} />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel className="truncate">

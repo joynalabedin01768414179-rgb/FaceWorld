@@ -113,7 +113,7 @@ function ProfilePage() {
               <span className="rounded-full ring-4 ring-surface">
                 <FwAvatar
                   name={shown?.display_name ?? "FaceWorld"}
-                  src={shown?.avatarSignedUrl}
+                  src={shown?.avatarSignedUrl ?? null}
                   size={76}
                 />
               </span>

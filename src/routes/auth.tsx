@@ -166,9 +166,11 @@ function AuthPage() {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
       <div className="mb-7 text-center">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl fw-gradient text-2xl">
-          🌎
-        </span>
+        <img
+          src="/faceworld-logo.png"
+          alt="FaceWorld"
+          className="mx-auto h-14 w-14 rounded-2xl object-contain"
+        />
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-primary">FaceWorld</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "signup"

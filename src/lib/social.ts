@@ -287,7 +287,24 @@ export function useCreatePost() {
         })
         .select("id")
         .single();
-      if (error || !post) throw new Error(error?.message ?? "Could not save your post.");
+      if (error || !post) {
+        console.error("FACEWORLD_POST_INSERT_ERROR", {
+          message: error?.message,
+          code: error?.code,
+          details: error?.details,
+          hint: error?.hint,
+        });
+        throw new Error(
+          [
+            error?.message ?? "Could not save your post.",
+            error?.code ? `code=${error.code}` : "",
+            error?.details ? `details=${error.details}` : "",
+            error?.hint ? `hint=${error.hint}` : "",
+          ]
+            .filter(Boolean)
+            .join(" | "),
+        );
+      }
 
       const uploaded: string[] = [];
       try {

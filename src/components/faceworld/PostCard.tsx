@@ -36,7 +36,7 @@ export function PostCard({ post }: { post: SocialPost }) {
     <article className="fw-card overflow-hidden">
       <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4">
         <Link to="/profile/$handle" params={{ handle: authorHandle }}>
-          <FwAvatar name={authorName} src={post.author?.avatarSignedUrl} size={42} />
+          <FwAvatar name={authorName} src={post.author?.avatarSignedUrl ?? null} size={42} />
         </Link>
         <div className="min-w-0">
           <Link
@@ -151,7 +151,7 @@ export function PostCard({ post }: { post: SocialPost }) {
             <div key={c.id} className="flex gap-2">
               <FwAvatar
                 name={c.author?.display_name ?? "Member"}
-                src={c.author?.avatarSignedUrl}
+                src={c.author?.avatarSignedUrl ?? null}
                 size={30}
               />
               <div className="min-w-0 rounded-2xl bg-surface px-3 py-2">
