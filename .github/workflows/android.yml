@@ -10,8 +10,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: main
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -23,7 +21,6 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: '22'
-          cache: npm
 
       - name: Install dependencies
         run: npm ci
@@ -31,28 +28,13 @@ jobs:
       - name: Build web app
         run: npm run build
 
-      - name: Verify web build
-        run: |
-          echo "=== .output/public ==="
-          ls -la .output/public
-          test -d .output/public
-          test -f .output/public/_shell.html
-
-      - name: Prepare Capacitor web assets
+      - name: Prepare APK assets
         run: |
           rm -rf android/app/src/main/assets/public
           mkdir -p android/app/src/main/assets/public
-
           cp -R .output/public/. android/app/src/main/assets/public/
-
-          cp .output/public/_shell.html \
-             android/app/src/main/assets/public/index.html
-
-      - name: Verify Capacitor assets
-        run: |
-          test -f android/app/src/main/assets/public/index.html
-          echo "FaceWorld web assets are ready."
-          ls -la android/app/src/main/assets/public | head -30
+          test -f android/app/src/main/assets/public/_shell.html
+          cp android/app/src/main/assets/public/_shell.html android/app/src/main/assets/public/index.html
 
       - name: Build APK
         working-directory: android
